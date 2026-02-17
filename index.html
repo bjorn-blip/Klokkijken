@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#D3A625">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Klokkijken">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Zweinstein Klokkijken - Magische Tijd Academie</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap');
+/* Offline font fallbacks */
+@font-face { font-family: 'Cinzel Decorative'; font-style: normal; font-weight: 400 700 900; src: local('Cinzel Decorative'), local('Georgia'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 400 700; src: local('Cinzel'), local('Georgia'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400 600 700 800; src: local('Nunito'), local('Arial'); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gold: #D3A625;
+  --gold-glow: rgba(211,166,37,0.5);
+  --red: #740001;
+  --dark-red: #400;
+  --blue: #0E1A40;
+  --parchment: #F5E6C8;
+  --ink: #2C1810;
+  --purple: #CE93D8;
+  --magic-blue: #4FC3F7;
+  --green: #4CAF50;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 30%, #0d0d3d 60%, #050520 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--parchment);
+}
+
+/* ===== STARS ===== */
+.stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle var(--d, 3s) ease-in-out infinite;
+  animation-delay: var(--dl, 0s);
+  opacity: 0;
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+/* ===== PARTICLES ===== */
+.particle {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  animation: floatUp var(--d, 8s) ease-in-out infinite;
+  animation-delay: var(--dl, 0s);
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) rotate(0); opacity: 0; }
+  10%,90% { opacity: 0.8; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* ===== CONTAINER ===== */
+.app { position: relative; z-index: 2; max-width: 960px; margin: 0 auto; padding: 16px; }
+
+/* ===== HEADER ===== */
+.hdr { text-align: center; padding: 16px 0 8px; }
+.hdr h1 {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: clamp(1.4em, 5vw, 2.4em);
+  color: var(--gold);
+  text-shadow: 0 0 20px var(--gold-glow), 0 2px 4px rgba(0,0,0,0.8);
+}
+.hdr .sub {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.7em, 2.5vw, 1em);
+  color: var(--purple);
+  text-shadow: 0 0 10px rgba(206,147,216,0.4);
+  margin-top: 4px;
+}
+
+/* ===== PROFILE BAR ===== */
+.prof {
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(135deg, rgba(116,0,1,0.25), rgba(26,26,78,0.5));
+  border: 2px solid var(--gold); border-radius: 14px;
+  padding: 10px 16px; margin: 12px 0;
+  backdrop-filter: blur(8px);
+  flex-wrap: wrap; gap: 10px;
+}
+.prof-left { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 3px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  background: linear-gradient(135deg, var(--red), #2a0000);
+  box-shadow: 0 0 12px var(--gold-glow);
+}
+.prof h3 { font-family: 'Cinzel', serif; font-size: 0.95em; color: var(--gold); }
+.prof .title { font-size: 0.72em; color: var(--purple); }
+.stats { display: flex; gap: 18px; }
+.stat { text-align: center; }
+.stat b { display: block; font-size: 1.2em; color: var(--gold); text-shadow: 0 0 8px var(--gold-glow); }
+.stat small { font-size: 0.6em; color: var(--parchment); opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: linear-gradient(135deg, var(--red), var(--dark-red));
+  border: 2px solid var(--gold); border-radius: 16px;
+  padding: 3px 10px; font-family: 'Cinzel', serif;
+  font-size: 0.75em; color: var(--gold);
+}
+
+/* ===== XP BAR ===== */
+.xp-wrap {
+  background: rgba(0,0,0,0.4); border-radius: 20px; height: 20px;
+  margin: 8px 0; border: 1px solid var(--gold); overflow: hidden; position: relative;
+}
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold), #ECB939);
+  border-radius: 20px; transition: width 0.8s ease;
+  position: relative; overflow: hidden;
+}
+.xp-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shine 2s ease-in-out infinite;
+}
+@keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.xp-txt {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62em; font-weight: 800; color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+/* ===== NAV ===== */
+.nav { display: flex; gap: 4px; margin: 12px 0; overflow-x: auto; }
+.nav button {
+  flex: 1; min-width: 70px; padding: 8px 6px;
+  border: 2px solid transparent; border-radius: 10px;
+  background: rgba(26,26,78,0.5); color: var(--parchment);
+  font-family: 'Cinzel', serif; font-size: 0.72em;
+  cursor: pointer; transition: all 0.3s; text-align: center;
+}
+.nav button:hover { background: rgba(116,0,1,0.3); border-color: var(--gold); }
+.nav button.on {
+  background: linear-gradient(135deg, var(--red), var(--dark-red));
+  border-color: var(--gold); color: var(--gold);
+  box-shadow: 0 0 12px var(--gold-glow);
+}
+.nav .ico { font-size: 1.2em; display: block; margin-bottom: 2px; }
+
+/* ===== SCREENS ===== */
+.scr { display: none; animation: fadeIn 0.4s ease; }
+.scr.on { display: block; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+/* ===== CLOCK ===== */
+.clock-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px; margin: 16px 0; flex-wrap: wrap;
+}
+
+/* Analog clock via SVG */
+.clock-svg { filter: drop-shadow(0 0 20px var(--gold-glow)); }
+
+/* Digital */
+.digi {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border: 4px solid #946B2D; border-radius: 14px;
+  padding: 16px 24px; text-align: center;
+  box-shadow: 0 0 20px rgba(148,107,45,0.3), inset 0 0 25px rgba(0,0,0,0.5);
+  min-width: 160px;
+}
+.digi-time {
+  font-family: 'Courier New', monospace;
+  font-size: clamp(2em, 6vw, 3em); font-weight: 700;
+  color: #00ff88;
+  text-shadow: 0 0 20px rgba(0,255,136,0.5);
+  letter-spacing: 3px;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+.digi-time.hidden {
+  color: rgba(148,107,45,0.6);
+  text-shadow: 0 0 10px rgba(148,107,45,0.3);
+}
+.digi small { font-family: 'Cinzel', serif; font-size: 0.65em; color: #946B2D; display: block; margin-top: 4px; }
+
+/* ===== WAND ===== */
+.wand-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wand {
+  font-size: 3em; cursor: pointer; transition: transform 0.3s;
+  filter: drop-shadow(0 0 12px rgba(255,215,0,0.7));
+  user-select: none;
+}
+.wand:hover { transform: rotate(-15deg) scale(1.1); }
+.wand.cast { animation: castWand 0.8s ease; }
+@keyframes castWand {
+  0% { transform: rotate(0); }
+  30% { transform: rotate(-40deg) scale(1.2); }
+  60% { transform: rotate(10deg); }
+  100% { transform: rotate(0); }
+}
+.spell-label {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 0.75em; color: var(--purple);
+  text-shadow: 0 0 8px rgba(206,147,216,0.5);
+  opacity: 0; transition: opacity 0.4s;
+  text-align: center;
+}
+.spell-label.show { opacity: 1; }
+
+/* ===== QUESTION BOX ===== */
+.qbox {
+  background: linear-gradient(135deg, rgba(116,0,1,0.12), rgba(26,26,78,0.35));
+  border: 2px solid var(--gold); border-radius: 14px;
+  padding: 16px; margin: 12px 0; text-align: center;
+  backdrop-filter: blur(4px);
+}
+.qbox h2 { font-family: 'Cinzel', serif; font-size: 1.15em; color: var(--gold); margin-bottom: 4px; }
+.qbox p { font-size: 0.85em; opacity: 0.85; }
+
+/* ===== ANSWERS ===== */
+.ans-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin: 12px auto; max-width: 460px;
+}
+.ans-btn {
+  padding: 14px; border: 3px solid rgba(211,166,37,0.25);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(26,26,78,0.55), rgba(10,10,46,0.75));
+  color: var(--parchment); font-family: 'Nunito', sans-serif;
+  font-size: 1.15em; font-weight: 700; cursor: pointer;
+  transition: all 0.25s; position: relative; overflow: hidden;
+}
+.ans-btn:hover {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(116,0,1,0.25), rgba(26,26,78,0.55));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px var(--gold-glow);
+}
+.ans-btn.ok {
+  border-color: var(--green); background: rgba(76,175,80,0.25);
+  animation: pulse 0.5s ease;
+}
+.ans-btn.no {
+  border-color: #f44336; background: rgba(244,67,54,0.2);
+  animation: shake 0.4s ease;
+}
+@keyframes pulse { 50% { transform: scale(1.05); } }
+@keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+/* ===== TIME INPUT ===== */
+.tinput { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0; }
+.tinput input {
+  width: 68px; padding: 10px; border: 3px solid var(--gold);
+  border-radius: 10px; background: rgba(26,26,78,0.55);
+  color: var(--gold); font-family: 'Courier New', monospace;
+  font-size: 1.7em; font-weight: 700; text-align: center; outline: none;
+}
+.tinput input:focus { box-shadow: 0 0 16px var(--gold-glow); }
+.tinput span { font-size: 2em; font-weight: 800; color: var(--gold); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 22px; border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--red), var(--dark-red));
+  color: var(--gold); font-family: 'Cinzel', serif;
+  font-size: 0.9em; font-weight: 700; cursor: pointer;
+  transition: all 0.3s; display: inline-block;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px var(--gold-glow); }
+
+/* ===== MODE CARDS ===== */
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
+.mcard {
+  background: linear-gradient(135deg, rgba(26,26,78,0.55), rgba(10,10,46,0.75));
+  border: 3px solid rgba(211,166,37,0.25); border-radius: 16px;
+  padding: 18px; cursor: pointer; transition: all 0.3s;
+  text-align: center; position: relative;
+}
+.mcard:hover {
+  border-color: var(--gold); transform: translateY(-4px);
+  box-shadow: 0 8px 24px var(--gold-glow);
+}
+.mcard.locked { opacity: 0.45; cursor: not-allowed; }
+.mcard.locked:hover { transform: none; box-shadow: none; border-color: rgba(211,166,37,0.25); }
+.mcard .ico { font-size: 2.2em; margin-bottom: 6px; }
+.mcard h4 { font-family: 'Cinzel', serif; font-size: 0.9em; color: var(--gold); margin-bottom: 3px; }
+.mcard p { font-size: 0.75em; opacity: 0.75; }
+.mcard .stars-row { display: flex; justify-content: center; gap: 2px; margin-top: 6px; }
+.mcard .lock { position: absolute; top: 8px; right: 8px; font-size: 1.1em; }
+
+/* ===== ACHIEVEMENTS ===== */
+.achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+.ach {
+  background: linear-gradient(135deg, rgba(26,26,78,0.45), rgba(10,10,46,0.65));
+  border: 2px solid rgba(211,166,37,0.15); border-radius: 12px;
+  padding: 12px; text-align: center; transition: all 0.3s;
+}
+.ach.yes { border-color: var(--gold); box-shadow: 0 0 12px rgba(211,166,37,0.2); }
+.ach.no { opacity: 0.35; }
+.ach .big { font-size: 2.2em; margin-bottom: 6px; }
+.ach h5 { font-family: 'Cinzel', serif; font-size: 0.7em; color: var(--gold); }
+.ach small { font-size: 0.6em; opacity: 0.65; display: block; margin-top: 3px; }
+
+/* ===== PROGRESS GRID ===== */
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px; }
+.pcell {
+  padding: 6px; border-radius: 6px; text-align: center;
+  font-size: 0.7em; font-weight: 700; border: 1px solid rgba(211,166,37,0.15);
+}
+.pcell.g { background: rgba(76,175,80,0.25); border-color: var(--green); color: #81C784; }
+.pcell.y { background: rgba(255,193,7,0.15); border-color: #FFC107; color: #FFD54F; }
+.pcell.n { background: rgba(26,26,78,0.35); color: #555; }
+
+/* ===== OVERLAYS ===== */
+.overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; pointer-events: none; opacity: 0;
+  transition: opacity 0.3s;
+}
+.overlay.on { opacity: 1; pointer-events: auto; }
+.overlay.dim { background: rgba(0,0,0,0.6); }
+.ocard {
+  background: linear-gradient(135deg, rgba(26,26,78,0.96), rgba(10,10,46,0.98));
+  border: 3px solid var(--gold); border-radius: 20px;
+  padding: 28px 36px; text-align: center;
+  max-width: 380px; box-shadow: 0 0 50px var(--gold-glow);
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from { transform: scale(0.5); opacity: 0; } }
+.ocard .emoji { font-size: 3.5em; margin-bottom: 8px; }
+.ocard h2 { font-family: 'Cinzel Decorative', cursive; font-size: 1.4em; color: var(--gold); margin-bottom: 6px; }
+.ocard p { font-size: 0.9em; margin-bottom: 4px; }
+.ocard .xp { font-size: 1.1em; font-weight: 800; color: #ECB939; margin: 8px 0; }
+
+/* ===== DAILY ===== */
+.daily {
+  background: linear-gradient(135deg, rgba(211,166,37,0.15), rgba(116,0,1,0.15));
+  border: 2px solid var(--gold); border-radius: 14px;
+  padding: 12px 16px; margin: 12px 0;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: all 0.3s;
+}
+.daily:hover { box-shadow: 0 0 20px var(--gold-glow); transform: translateY(-2px); }
+.daily .ico { font-size: 1.8em; }
+.daily h3 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 0.9em; }
+.daily p { font-size: 0.75em; opacity: 0.75; }
+
+/* ===== STREAK / COMBO ===== */
+.streak { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 8px 0; }
+.streak .fire { font-size: 1.4em; }
+.streak b { font-size: 1.2em; color: #FF6B35; text-shadow: 0 0 8px rgba(255,107,53,0.5); }
+
+.combo-float {
+  position: fixed; top: 56px; right: 14px; z-index: 50;
+  background: rgba(10,10,46,0.9); border: 2px solid #ECB939;
+  border-radius: 10px; padding: 5px 12px; backdrop-filter: blur(8px);
+  font-weight: 800; color: #ECB939;
+  opacity: 0; transition: all 0.3s;
+}
+.combo-float.on { opacity: 1; }
+
+.timer-float {
+  position: fixed; top: 12px; right: 14px; z-index: 50;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(10,10,46,0.9); border: 2px solid #946B2D;
+  border-radius: 10px; padding: 6px 12px; backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity 0.3s;
+}
+.timer-float.on { opacity: 1; }
+.timer-float .t { font-family: 'Courier New', monospace; font-weight: 700; color: var(--magic-blue); }
+
+/* ===== FLOATING EFFECTS ===== */
+.float-txt {
+  position: fixed; z-index: 250;
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 1.3em; font-weight: 700;
+  pointer-events: none;
+  animation: rise 1.8s ease-out forwards;
+}
+@keyframes rise { 0% { opacity:1; transform: translateY(0) scale(1); } 100% { opacity:0; transform: translateY(-80px) scale(1.4); } }
+
+.confetto {
+  position: fixed; z-index: 260; pointer-events: none;
+  animation: fall 2.5s ease-out forwards;
+}
+@keyframes fall { 0% { opacity:1; transform: translateY(-20px) rotate(0); } 100% { opacity:0; transform: translateY(100vh) rotate(720deg); } }
+
+.spell-fly {
+  position: fixed; z-index: 200;
+  font-family: 'Cinzel Decorative', cursive; font-weight: 700;
+  pointer-events: none;
+  animation: spellPop 1.8s ease-out forwards;
+  text-shadow: 0 0 16px currentColor;
+}
+@keyframes spellPop {
+  0% { opacity:0; transform: scale(0.5) rotate(-10deg); }
+  15% { opacity:1; transform: scale(1.2) rotate(3deg); }
+  80% { opacity:1; }
+  100% { opacity:0; transform: scale(0.7) translateY(-40px); }
+}
+
+.spell-particle {
+  position: fixed; pointer-events: none; z-index: 100;
+  border-radius: 50%;
+  animation: particleFly 0.8s ease-out forwards;
+}
+@keyframes particleFly { 0% { opacity:1; transform: scale(1); } 100% { opacity:0; transform: scale(0) translate(var(--tx), var(--ty)); } }
+
+/* ===== PLAYER SELECT ===== */
+.pselect { text-align: center; padding: 40px 16px; }
+.pselect h2 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.3em, 4vw, 1.8em); color: var(--gold); margin-bottom: 8px; }
+.pcards { display: flex; justify-content: center; gap: 20px; margin: 24px 0; flex-wrap: wrap; }
+.pcard {
+  background: linear-gradient(135deg, rgba(116,0,1,0.18), rgba(26,26,78,0.45));
+  border: 3px solid rgba(211,166,37,0.25); border-radius: 18px;
+  padding: 24px 32px; cursor: pointer; transition: all 0.3s;
+  text-align: center; min-width: 160px;
+}
+.pcard:hover {
+  border-color: var(--gold); transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 32px var(--gold-glow);
+}
+.pcard .big { font-size: 3em; margin-bottom: 8px; }
+.pcard h3 { font-family: 'Cinzel', serif; font-size: 1.2em; color: var(--gold); }
+.pcard small { font-size: 0.75em; color: var(--purple); }
+
+/* ===== SETTINGS ===== */
+.setting { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(211,166,37,0.1); }
+.setting label { font-family: 'Cinzel', serif; }
+
+/* ===== SECTION HEADER ===== */
+.sh { font-family: 'Cinzel', serif; color: var(--gold); margin: 14px 0 8px; font-size: 1em; }
+
+/* ===== SOUND BTN ===== */
+.snd-btn {
+  position: fixed; bottom: 14px; right: 14px; z-index: 50;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid var(--gold); background: rgba(10,10,46,0.9);
+  color: var(--gold); font-size: 1.1em; cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 700px) {
+  .clock-row { gap: 8px; flex-direction: column; }
+  .clock-svg { width: 200px; height: 200px; }
+  .wand-wrap { flex-direction: row; }
+  .wand { font-size: 2.5em; }
+  .digi { padding: 12px 20px; }
+}
+@media (max-width: 600px) {
+  .ans-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modes { grid-template-columns: 1fr 1fr; }
+  .stats { gap: 10px; }
+  .hdr h1 { font-size: 1.3em; }
+  .prof { padding: 8px 12px; }
+}
+@media (max-width: 400px) {
+  .modes { grid-template-columns: 1fr; }
+  .clock-svg { width: 170px; height: 170px; }
+  .ans-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== WAND TRAIL (golden arc from analog to digital) ===== */
+.wand-trail {
+  position: absolute;
+  pointer-events: none;
+  z-index: 90;
+}
+.wand-trail-line {
+  stroke: var(--gold);
+  stroke-width: 3;
+  fill: none;
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  filter: drop-shadow(0 0 6px var(--gold));
+}
+.wand-trail-line.animate {
+  animation: drawTrail 0.8s ease forwards;
+}
+@keyframes drawTrail {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ===== SPOKEN TIME BUBBLE ===== */
+.spoken-bubble {
+  background: linear-gradient(135deg, rgba(116,0,1,0.3), rgba(26,26,78,0.6));
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-family: 'Cinzel', serif;
+  font-size: 1em;
+  color: var(--gold);
+  text-align: center;
+  margin: 8px auto;
+  max-width: 300px;
+  text-shadow: 0 0 8px var(--gold-glow);
+  animation: bubblePop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes bubblePop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ===== CLOCK COMPARISON BOX ===== */
+.compare-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto;
+  padding: 10px 16px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+  max-width: 400px;
+  flex-wrap: wrap;
+}
+.compare-box .arrow {
+  font-size: 1.5em;
+  color: var(--gold);
+  animation: arrowPulse 1s ease-in-out infinite;
+}
+@keyframes arrowPulse {
+  0%,100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+.compare-item {
+  text-align: center;
+  font-weight: 700;
+}
+.compare-item .label {
+  font-size: 0.6em;
+  color: var(--purple);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.compare-item .value {
+  font-size: 1.1em;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+}
+
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div id="particles"></div>
+
+<div class="timer-float" id="timerFloat"><span>&#9203;</span><span class="t" id="timerVal">00:00</span></div>
+<div class="combo-float" id="comboFloat"><span id="comboTxt">x2 Combo!</span></div>
+<button class="snd-btn" id="sndBtn" title="Geluid">&#128266;</button>
+
+<!-- Feedback overlay -->
+<div class="overlay" id="fbOverlay">
+  <div class="ocard" id="fbCard">
+    <div class="emoji" id="fbEmoji">&#9889;</div>
+    <h2 id="fbTitle">Briljant!</h2>
+    <p id="fbMsg">Je hebt het goed!</p>
+    <div class="xp" id="fbXp">+10 XP</div>
+    <button class="btn" id="fbNext">Volgende Spreuk &#9889;</button>
+  </div>
+</div>
+
+<!-- New Player overlay -->
+<div class="overlay dim" id="newPlayerOverlay">
+  <div class="ocard" style="max-width:340px;">
+    <div class="emoji">&#129668;</div>
+    <h2>Nieuwe Tovenaar</h2>
+    <div style="margin:12px 0;">
+      <input type="text" id="npName" placeholder="Je naam..." style="width:100%;padding:10px;border:2px solid var(--gold);border-radius:10px;background:rgba(26,26,78,0.5);color:var(--gold);font-family:'Cinzel',serif;font-size:1em;text-align:center;outline:none;">
+    </div>
+    <p style="font-size:0.85em;margin-bottom:8px;color:var(--gold);">Kies je huis:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;" id="houseGrid">
+      <div class="house-opt" data-h="0" style="padding:10px;border:2px solid rgba(116,0,1,0.5);border-radius:10px;cursor:pointer;text-align:center;transition:all 0.3s;background:rgba(116,0,1,0.15);">
+        <div style="font-size:1.5em;">&#129409;</div>
+        <div style="font-size:0.7em;color:#D3A625;">Griffoendor</div>
+      </div>
+      <div class="house-opt" data-h="1" style="padding:10px;border:2px solid rgba(14,26,64,0.5);border-radius:10px;cursor:pointer;text-align:center;transition:all 0.3s;background:rgba(14,26,64,0.15);">
+        <div style="font-size:1.5em;">&#129413;</div>
+        <div style="font-size:0.7em;color:#946B2D;">Ravenklauw</div>
+      </div>
+      <div class="house-opt" data-h="2" style="padding:10px;border:2px solid rgba(236,185,57,0.5);border-radius:10px;cursor:pointer;text-align:center;transition:all 0.3s;background:rgba(236,185,57,0.1);">
+        <div style="font-size:1.5em;">&#129441;</div>
+        <div style="font-size:0.7em;color:#ECB939;">Huffelpuf</div>
+      </div>
+      <div class="house-opt" data-h="3" style="padding:10px;border:2px solid rgba(26,71,42,0.5);border-radius:10px;cursor:pointer;text-align:center;transition:all 0.3s;background:rgba(26,71,42,0.15);">
+        <div style="font-size:1.5em;">&#128013;</div>
+        <div style="font-size:0.7em;color:#5D5D5D;">Zwadderich</div>
+      </div>
+    </div>
+    <button class="btn" id="npCreate">Tovenaar Aanmaken &#9889;</button>
+    <button class="btn" id="npCancel" style="margin-left:8px;background:transparent;border-color:rgba(211,166,37,0.3);">Annuleren</button>
+  </div>
+</div>
+
+<!-- Level up overlay -->
+<div class="overlay dim" id="lvlOverlay">
+  <div class="ocard">
+    <div class="emoji">&#127984;</div>
+    <h2 id="lvlTitle">Level Omhoog!</h2>
+    <p id="lvlName" style="color:var(--purple);font-family:'Cinzel',serif;font-size:1.1em;"></p>
+    <button class="btn" id="lvlClose" style="margin-top:14px;">Doorgaan &#9889;</button>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- ========== PLAYER SELECT ========== -->
+<div class="scr on" id="S_select">
+  <div class="pselect">
+    <h2>&#9889; Zweinstein Klokkijken &#9889;</h2>
+    <p style="color:var(--purple);font-family:'Cinzel',serif;">Magische Tijd Academie</p>
+    <p style="opacity:0.65;font-size:0.85em;margin-top:4px;">Wie gaat er vandaag toveren?</p>
+    <div class="pcards" id="pcards"></div>
+    <button class="btn" style="margin-top:16px;" id="addBtn">+ Nieuwe Tovenaar</button>
+  </div>
+</div>
+
+<!-- ========== GAME ========== -->
+<div class="scr" id="S_game">
+
+  <div class="hdr">
+    <h1>&#9889; Zweinstein Klokkijken &#9889;</h1>
+    <div class="sub">Magische Tijd Academie</div>
+    <button class="btn" style="font-size:0.7em;padding:4px 12px;margin-top:6px;" id="switchBtn">&#128101; Wissel Tovenaar</button>
+  </div>
+
+  <div class="prof">
+    <div class="prof-left">
+      <div class="avatar" id="gAvatar">&#129497;</div>
+      <div>
+        <h3 id="gName">Tovenaar</h3>
+        <div class="title" id="gTitle">Leerling</div>
+      </div>
+      <div class="badge" id="gBadge">&#9889; Level 1</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b><small>&#128293; Reeks</small></div>
+      <div class="stat"><b id="sStars">0</b><small>&#11088; Sterren</small></div>
+      <div class="stat"><b id="sTotal">0</b><small>&#9989; Goed</small></div>
+    </div>
+  </div>
+
+  <div class="xp-wrap">
+    <div class="xp-fill" id="xpBar" style="width:0%"></div>
+    <div class="xp-txt" id="xpTxt">0 / 100 XP</div>
+  </div>
+
+  <div class="nav" id="navTabs">
+    <button class="on" data-s="S_play"><span class="ico">&#127918;</span>Spelen</button>
+    <button data-s="S_pract"><span class="ico">&#128218;</span>Oefenen</button>
+    <button data-s="S_chal"><span class="ico">&#9889;</span>Uitdaging</button>
+    <button data-s="S_prog"><span class="ico">&#128202;</span>Voortgang</button>
+    <button data-s="S_troph"><span class="ico">&#127942;</span>Trofee&#235;n</button>
+  </div>
+
+  <!-- PLAY -->
+  <div class="scr on" id="S_play">
+    <div class="daily" id="dailyBanner">
+      <div class="ico">&#128220;</div>
+      <div>
+        <h3>Dagelijkse Magische Opdracht</h3>
+        <p id="dailyTxt">Beantwoord 5 vragen goed op rij voor bonus XP!</p>
+      </div>
+      <div style="margin-left:auto;font-size:1.3em;">&#9889;</div>
+    </div>
+    <h3 class="sh">Kies je Toverspreuk</h3>
+    <div class="modes" id="modesGrid"></div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="scr" id="S_pract">
+    <div class="qbox">
+      <h2 id="prQ">Welke tijd laat de klok zien?</h2>
+      <p id="prSub">Klik op de toverstaf om de tijd te onthullen!</p>
+    </div>
+    <div class="clock-row">
+      <div id="prClockWrap"></div>
+      <div class="wand-wrap">
+        <div class="wand" id="prWand">&#129668;</div>
+        <div class="spell-label" id="prSpell">Tempus Revelio!</div>
+      </div>
+      <div>
+        <div class="digi" id="prDigi">
+          <div class="digi-time hidden" id="prDigiTime">??:??</div>
+          <small>Digitale Tijd</small>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn" id="prNewBtn">&#129668; Nieuwe Tijd</button>
+      <button class="btn" id="prBackBtn" style="margin-left:8px;">&#11013; Terug</button>
+    </div>
+  </div>
+
+  <!-- CHALLENGE -->
+  <div class="scr" id="S_chal">
+    <div class="qbox">
+      <h2 id="chQ">Welke tijd laat de klok zien?</h2>
+      <p id="chSub">Kies het juiste antwoord!</p>
+    </div>
+    <div class="streak" id="streakRow" style="display:none;">
+      <span class="fire">&#128293;</span>
+      <b id="streakNum">0</b>
+      <span style="font-size:0.8em;opacity:0.75;">op rij goed!</span>
+    </div>
+    <div class="clock-row">
+      <div id="chClockWrap"></div>
+      <div class="wand-wrap">
+        <div class="wand" id="chWand">&#129668;</div>
+        <div class="spell-label" id="chSpell">Tempus!</div>
+      </div>
+      <div>
+        <div class="digi" id="chDigi">
+          <div class="digi-time hidden" id="chDigiTime">??:??</div>
+          <small>Digitale Tijd</small>
+        </div>
+      </div>
+    </div>
+    <div class="ans-grid" id="ansGrid"></div>
+    <div class="tinput" id="typeArea" style="display:none;">
+      <input type="number" id="inH" min="1" max="12" placeholder="UU">
+      <span>:</span>
+      <input type="number" id="inM" min="0" max="59" placeholder="MM">
+      <button class="btn" id="typeBtn">&#9889; Tovertijd!</button>
+    </div>
+    <div style="text-align:center;margin-top:8px;">
+      <button class="btn" id="hintBtn" style="font-size:0.75em;padding:5px 14px;background:transparent;border-color:rgba(211,166,37,0.3);margin-bottom:6px;">&#128161; Hint (-5 XP)</button>
+      <div id="hintBox" style="display:none;margin:6px auto;max-width:300px;" class="spoken-bubble"></div>
+      <div><span id="chProg" style="opacity:0.6;font-size:0.85em;"></span></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="scr" id="S_prog">
+    <h3 class="sh">&#128202; Jouw Magische Voortgang</h3>
+    <h4 class="sh">Hele uren</h4><div class="pgrid" id="pgH"></div>
+    <h4 class="sh" style="margin-top:14px;">Halve uren</h4><div class="pgrid" id="pgHalf"></div>
+    <h4 class="sh" style="margin-top:14px;">Kwartieren</h4><div class="pgrid" id="pgQ"></div>
+    <h4 class="sh" style="margin-top:14px;">Per 5 minuten</h4><div class="pgrid" id="pg5"></div>
+  </div>
+
+  <!-- TROPHIES -->
+  <div class="scr" id="S_troph">
+    <h3 class="sh">&#127942; Trofee&#235;nkast</h3>
+    <div class="achs" id="achGrid"></div>
+  </div>
+
+</div><!-- S_game -->
+
+</div><!-- app -->
+
+<script>
+// =============================================
+//  ZWEINSTEIN KLOKKIJKEN - ENGINE
+// =============================================
+
+/* ---- AUDIO ---- */
+const Snd = {
+  ctx: null, on: true,
+  init() { try { this.ctx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e) { this.on=false; } },
+  play(t) {
+    if (!this.on || !this.ctx) return;
+    if (this.ctx.state==='suspended') this.ctx.resume();
+    const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.connect(g); g.connect(this.ctx.destination); g.gain.setValueAtTime(0.13, n);
+    const notes = {
+      correct: ()=>{ o.frequency.setValueAtTime(523,n); o.frequency.setValueAtTime(659,n+.1); o.frequency.setValueAtTime(784,n+.2); g.gain.exponentialRampToValueAtTime(.01,n+.5); o.start(n); o.stop(n+.5); },
+      wrong: ()=>{ o.frequency.setValueAtTime(300,n); o.frequency.setValueAtTime(250,n+.15); g.gain.exponentialRampToValueAtTime(.01,n+.4); o.start(n); o.stop(n+.4); },
+      levelup: ()=>{ [523,659,784,1047].forEach((f,i)=>o.frequency.setValueAtTime(f,n+i*.15)); g.gain.exponentialRampToValueAtTime(.01,n+.8); o.start(n); o.stop(n+.8); },
+      wand: ()=>{ o.frequency.setValueAtTime(800,n); o.frequency.exponentialRampToValueAtTime(1200,n+.1); o.frequency.exponentialRampToValueAtTime(600,n+.3); g.gain.exponentialRampToValueAtTime(.01,n+.4); o.start(n); o.stop(n+.4); },
+      click: ()=>{ o.frequency.setValueAtTime(600,n); g.gain.exponentialRampToValueAtTime(.01,n+.1); o.start(n); o.stop(n+.1); },
+      combo: ()=>{ o.type='triangle'; [700,900,1100].forEach((f,i)=>o.frequency.setValueAtTime(f,n+i*.08)); g.gain.exponentialRampToValueAtTime(.01,n+.4); o.start(n); o.stop(n+.4); },
+      ach: ()=>{ [523,659,784,1047,784,1047].forEach((f,i)=>o.frequency.setValueAtTime(f,n+i*.12)); g.gain.exponentialRampToValueAtTime(.01,n+1); o.start(n); o.stop(n+1); }
+    };
+    (notes[t]||notes.click)();
+  },
+  toggle() { this.on=!this.on; $('sndBtn').textContent=this.on?'\u{1F50A}':'\u{1F507}'; }
+};
+
+/* ---- HELPERS ---- */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=(h,m)=>`${pad(h)}:${pad(m)}`;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// Correct Dutch time reading
+// Dutch tells time relative to the NEXT hour for anything from :20 onwards
+// "half" always refers to the NEXT hour: 7:30 = "half acht"
+// Minutes are expressed relative to the nearest half or whole hour:
+//  :00 = "X uur"
+//  :05 = "vijf over X"
+//  :10 = "tien over X"
+//  :15 = "kwart over X"
+//  :20 = "tien voor half [X+1]"
+//  :25 = "vijf voor half [X+1]"
+//  :30 = "half [X+1]"
+//  :35 = "vijf over half [X+1]"
+//  :40 = "tien over half [X+1]"
+//  :45 = "kwart voor [X+1]"
+//  :50 = "tien voor [X+1]"
+//  :55 = "vijf voor [X+1]"
+// For non-5-minute intervals, use the nearest pattern
+
+const NUM_NL = ['','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf'];
+
+function nextHour(h){ return h===12?1:h+1; }
+function uurNaam(h){ return NUM_NL[h]; }
+
+function speak(h,m){
+  const nh = nextHour(h); // next hour for "half" and "voor" references
+
+  // Exact positions
+  if(m===0)  return `${uurNaam(h)} uur`;
+  if(m===5)  return `vijf over ${uurNaam(h)}`;
+  if(m===10) return `tien over ${uurNaam(h)}`;
+  if(m===15) return `kwart over ${uurNaam(h)}`;
+  if(m===20) return `tien voor half ${uurNaam(nh)}`;
+  if(m===25) return `vijf voor half ${uurNaam(nh)}`;
+  if(m===30) return `half ${uurNaam(nh)}`;
+  if(m===35) return `vijf over half ${uurNaam(nh)}`;
+  if(m===40) return `tien over half ${uurNaam(nh)}`;
+  if(m===45) return `kwart voor ${uurNaam(nh)}`;
+  if(m===50) return `tien voor ${uurNaam(nh)}`;
+  if(m===55) return `vijf voor ${uurNaam(nh)}`;
+
+  // For non-standard minutes (all_min mode), describe relative to nearest anchor
+  if(m<5)   return `${m} over ${uurNaam(h)}`;
+  if(m<10)  return `${m-5} na vijf over ${uurNaam(h)}`;
+  if(m<15)  return `${15-m} voor kwart over ${uurNaam(h)}`;
+  if(m<20)  return `${m-15} na kwart over ${uurNaam(h)}`;
+  if(m<25)  return `${25-m} na tien voor half ${uurNaam(nh)}`;
+  if(m<30)  return `${30-m} voor half ${uurNaam(nh)}`;
+  if(m<35)  return `${m-30} na half ${uurNaam(nh)}`;
+  if(m<40)  return `${40-m} voor tien over half ${uurNaam(nh)}`;
+  if(m<45)  return `${45-m} voor kwart voor ${uurNaam(nh)}`;
+  if(m<50)  return `${m-45} na kwart voor ${uurNaam(nh)}`;
+  if(m<55)  return `${55-m} voor vijf voor ${uurNaam(nh)}`;
+  return `${60-m} voor ${uurNaam(nh)}`;
+}
+
+/* ---- SVG CLOCK ---- */
+let clockId=0;
+function makeClock(size=240){
+  const ns='http://www.w3.org/2000/svg';
+  const uid='clk'+(clockId++);
+  // Build the entire clock as one innerHTML string to avoid the innerHTML+= bug
+  let svg=`<svg width="${size}" height="${size}" viewBox="0 0 240 240" class="clock-svg">
+    <defs>
+      <radialGradient id="${uid}g">
+        <stop offset="0%" stop-color="#FFFDF5"/>
+        <stop offset="60%" stop-color="#F5E6C8"/>
+        <stop offset="100%" stop-color="#E0CFA0"/>
+      </radialGradient>
+      <filter id="${uid}gl"><feGaussianBlur stdDeviation="2" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Outer gold ring -->
+    <circle cx="120" cy="120" r="118" fill="none" stroke="#D3A625" stroke-width="5" filter="url(#${uid}gl)"/>
+    <!-- Clock face - bright parchment -->
+    <circle cx="120" cy="120" r="114" fill="url(#${uid}g)"/>
+    <!-- Inner decorative ring -->
+    <circle cx="120" cy="120" r="103" fill="none" stroke="rgba(180,150,90,0.3)" stroke-width="1"/>`;
+
+  // Minute ticks
+  for(let i=0;i<60;i++){
+    const a=i*6*Math.PI/180;
+    const big=i%5===0;
+    const r1=big?95:100, r2=110;
+    const x1=120+r1*Math.sin(a), y1=120-r1*Math.cos(a);
+    const x2=120+r2*Math.sin(a), y2=120-r2*Math.cos(a);
+    svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${big?'#3a2a1a':'#9a8a6a'}" stroke-width="${big?2.5:1}"/>`;
+  }
+
+  // Numbers
+  for(let i=1;i<=12;i++){
+    const a=(i*30-90)*Math.PI/180;
+    const r=80;
+    const x=120+r*Math.cos(a), y=120+r*Math.sin(a)+6;
+    const big=[12,3,6,9].includes(i);
+    svg+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-weight="700" font-size="${big?19:15}" fill="${big?'#8B0000':'#3a2a1a'}">${i}</text>`;
+  }
+
+  // Hour hand - thick, dark red, with slight shadow
+  svg+=`<line x1="120" y1="130" x2="120" y2="58" stroke="#4a0000" stroke-width="8" stroke-linecap="round" opacity="0.2" data-hand="hour-shadow"/>`;
+  svg+=`<line x1="120" y1="128" x2="120" y2="56" stroke="#8B0000" stroke-width="7" stroke-linecap="round" data-hand="hour"/>`;
+
+  // Minute hand - thinner, very dark blue/black, high contrast
+  svg+=`<line x1="120" y1="132" x2="120" y2="26" stroke="#1a1a3a" stroke-width="5" stroke-linecap="round" opacity="0.2" data-hand="minute-shadow"/>`;
+  svg+=`<line x1="120" y1="130" x2="120" y2="24" stroke="#0a0a2e" stroke-width="4" stroke-linecap="round" data-hand="minute"/>`;
+
+  // Center cap
+  svg+=`<circle cx="120" cy="120" r="8" fill="#D3A625" stroke="#8B6914" stroke-width="1.5"/>`;
+  svg+=`<circle cx="120" cy="120" r="3" fill="#FFF8E0"/>`;
+
+  svg+=`</svg>`;
+
+  const wrap=document.createElement('div');
+  wrap.innerHTML=svg;
+  return wrap.firstElementChild;
+}
+
+function setHands(svg, h, m){
+  const hDeg = ((h%12)*30)+(m*0.5);
+  const mDeg = m*6;
+  svg.querySelectorAll('[data-hand]').forEach(el=>{
+    const hand=el.getAttribute('data-hand');
+    if(hand==='hour'||hand==='hour-shadow')
+      el.setAttribute('transform',`rotate(${hDeg},120,120)`);
+    if(hand==='minute'||hand==='minute-shadow')
+      el.setAttribute('transform',`rotate(${mDeg},120,120)`);
+  });
+}
+
+/* ---- DATA ---- */
+const LEVELS = [
+  {name:'Dreuzeling',xp:0,ico:'🏠'},{name:'Eerste-jaars',xp:100,ico:'🎓'},
+  {name:'Tijd-Ontdekker',xp:250,ico:'🔍'},{name:'Klok-Kadet',xp:500,ico:'⏰'},
+  {name:'Uurwerk-Leerling',xp:800,ico:'⚙️'},{name:'Tijd-Tovenaar',xp:1200,ico:'🧙'},
+  {name:'Chrono-Meester',xp:1800,ico:'⏳'},{name:'Tijdreiziger',xp:2500,ico:'🌟'},
+  {name:'Meester van de Tijd',xp:3500,ico:'👑'},{name:'Tijdwachter van Zweinstein',xp:5000,ico:'🏰'}
+];
+
+const MODES = [
+  {id:'full_hours',name:'Hele Uren',ico:'🕐',desc:'Leer de hele uren kennen',stars:1,minLv:0,mins:[0]},
+  {id:'half_hours',name:'Halve Uren',ico:'🕧',desc:'Heel en half uur',stars:1,minLv:0,mins:[0,30]},
+  {id:'quarters',name:'Kwartieren',ico:'🕘',desc:'Kwart over en kwart voor',stars:2,minLv:1,mins:[0,15,30,45]},
+  {id:'five_min',name:'Per 5 Minuten',ico:'🕔',desc:'Elke 5 minuten',stars:2,minLv:2,mins:[0,5,10,15,20,25,30,35,40,45,50,55]},
+  {id:'all_min',name:'Alle Minuten',ico:'🕑',desc:'De ultieme uitdaging!',stars:3,minLv:4,mins:null},
+  {id:'reverse',name:'Omgekeerd Toveren',ico:'🔄',desc:'Lees de Nederlandse tijd!',stars:2,minLv:1,mins:[0,5,10,15,20,25,30,35,40,45,50,55]},
+  {id:'speed',name:'Snelheids Spreuk',ico:'⚡',desc:'Zo snel mogelijk!',stars:3,minLv:2,mins:[0,15,30,45]},
+  {id:'type_time',name:'Typ de Tijd',ico:'⌨️',desc:'Typ het antwoord zelf',stars:2,minLv:1,mins:[0,30]},
+  {id:'nl_time',name:'Nederlandse Tijd',ico:'🇳🇱',desc:'Hoe zeg je deze tijd in het Nederlands?',stars:1,minLv:0,mins:[0,15,30,45]},
+];
+
+const ACHS = [
+  {id:'first',name:'Eerste Spreuk',ico:'⚡',desc:'Eerste vraag goed',ck:s=>s.tc>=1},
+  {id:'s3',name:'Drievoudige Magie',ico:'🔥',desc:'3 op rij goed',ck:s=>s.bs>=3},
+  {id:'s5',name:'Feniks Vuur',ico:'🦅',desc:'5 op rij goed',ck:s=>s.bs>=5},
+  {id:'s10',name:'Onverslaanbaar',ico:'💎',desc:'10 op rij goed',ck:s=>s.bs>=10},
+  {id:'t10',name:'Tien Spreuken',ico:'🌟',desc:'10 vragen goed',ck:s=>s.tc>=10},
+  {id:'t50',name:'Halve Eeuw',ico:'🏅',desc:'50 vragen goed',ck:s=>s.tc>=50},
+  {id:'t100',name:'Centurion',ico:'🏆',desc:'100 vragen goed',ck:s=>s.tc>=100},
+  {id:'fast',name:'Bliksemschicht',ico:'⚡',desc:'Antwoord < 3 sec',ck:s=>s.fa<=3},
+  {id:'lv5',name:'Tijd-Tovenaar',ico:'🧙',desc:'Bereik level 5',ck:s=>getLv(s.xp).i>=5},
+  {id:'perf',name:'Perfecte Ronde',ico:'💯',desc:'10 op rij foutloos',ck:s=>s.pr>=1},
+  {id:'daily',name:'Dagtovenaar',ico:'📜',desc:'Dagelijkse opdracht klaar',ck:s=>s.dc>=1},
+  {id:'modes',name:'Alleskunner',ico:'🎭',desc:'Speel alle spelmodi',ck:s=>s.mp&&s.mp.length>=7},
+  {id:'s20',name:'Legendarisch',ico:'🐉',desc:'20 op rij goed',ck:s=>s.bs>=20},
+  {id:'t200',name:'Grootmeester',ico:'🧙‍♂️',desc:'200 vragen goed',ck:s=>s.tc>=200},
+];
+
+const MSG_OK = [
+  'Briljant! ⚡','Fantastisch! 🌟','Magisch! ✨','Geweldig! 🎉','Toverachtig! 🪄',
+  'Schitterend! 💫','Professor Perkamentus is trots! 🧙','10 punten voor Griffoendor! 🦁',
+  'Expecto Patronum! 🦌','Accio Goed Antwoord! ⭐','Lumos Maxima! 💡',
+  'Wingardium Leviosa! 🪶','Felix Felicis! 🍀'
+];
+const MSG_NO = [
+  'Bijna! Probeer opnieuw! 🔄','Oeps! Net niet goed 😊',
+  'Zelfs de beste tovenaars maken fouten! 💪','Probeer het nog eens! 🪄',
+  'Oefening baart kunst! ✨','Reparo! We proberen opnieuw! 🔧'
+];
+
+/* ---- STATE ---- */
+let player=null, gs=null, mode=null, curQ=null, qi=0, total=10;
+let streak=0, combo=1, timerIv=null, timerSec=0, qStart=0;
+
+function defState(){ return {xp:0,tc:0,tw:0,bs:0,cs:0,fa:Infinity,pr:0,dc:0,mp:[],ach:[],tm:{},daily:{d:null,c:0,t:5,ok:false}}; }
+function load(){ try{return JSON.parse(localStorage.getItem('kk_p'))||{};}catch{return {};} }
+function save(){ if(!player||!gs)return; const p=load(); p[player]=gs; localStorage.setItem('kk_p',JSON.stringify(p)); }
+function getLv(xp){ let l=0; for(let i=LEVELS.length-1;i>=0;i--) if(xp>=LEVELS[i].xp){l=i;break;} return {i:l,...LEVELS[l]}; }
+function nextLv(xp){ const c=getLv(xp); return c.i<LEVELS.length-1?LEVELS[c.i+1]:null; }
+
+/* ---- EFFECTS ---- */
+function spellParticles(sx,sy,tx,ty,color='#FFD700'){
+  for(let i=0;i<18;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='spell-particle';
+      const t=i/18;
+      p.style.left=(sx+(tx-sx)*t+(Math.random()-.5)*30)+'px';
+      p.style.top=(sy+(ty-sy)*t+(Math.random()-.5)*30)+'px';
+      p.style.width=p.style.height=(3+Math.random()*5)+'px';
+      p.style.background=color;
+      p.style.boxShadow=`0 0 8px ${color}`;
+      p.style.setProperty('--tx',(Math.random()-.5)*50+'px');
+      p.style.setProperty('--ty',(Math.random()-.5)*50+'px');
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),800);
+    },i*25);
+  }
+}
+
+function castEffect(srcEl,tgtEl,color){
+  if(!srcEl||!tgtEl)return;
+  const s=srcEl.getBoundingClientRect(), t=tgtEl.getBoundingClientRect();
+  spellParticles(s.left+s.width/2,s.top+s.height/2,t.left+t.width/2,t.top+t.height/2,color);
+}
+
+function floatTxt(txt,x,y,color='#FFD700'){
+  const e=document.createElement('div');
+  e.className='float-txt'; e.textContent=txt;
+  e.style.cssText=`left:${x}px;top:${y}px;color:${color};`;
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),1800);
+}
+
+function spellWord(txt,x,y,color='#FFD700'){
+  const e=document.createElement('div');
+  e.className='spell-fly'; e.textContent=txt;
+  e.style.cssText=`left:${x}px;top:${y}px;color:${color};font-size:${1.1+Math.random()*.4}em;`;
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),1800);
+}
+
+function confetti(){
+  const cols=['#FFD700','#D3A625','#740001','#CE93D8','#4FC3F7','#FF6B35'];
+  for(let i=0;i<25;i++){
+    setTimeout(()=>{
+      const e=document.createElement('div');
+      e.className='confetto';
+      e.style.cssText=`left:${Math.random()*100}vw;top:-10px;width:${4+Math.random()*7}px;height:${4+Math.random()*7}px;background:${cols[i%cols.length]};border-radius:${Math.random()>.5?'50%':'2px'};`;
+      document.body.appendChild(e);
+      setTimeout(()=>e.remove(),2500);
+    },i*40);
+  }
+}
+
+/* ---- INIT STARS & PARTICLES ---- */
+function initBg(){
+  const sc=$('stars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;--d:${2+Math.random()*4}s;--dl:${Math.random()*4}s;`;
+    sc.appendChild(s);
+  }
+  const pc=$('particles');
+  const pcols=['#FFD700','#CE93D8','#4FC3F7','#FF6B35','#81C784'];
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px;background:${pcols[i%pcols.length]};--d:${6+Math.random()*6}s;--dl:${Math.random()*8}s;`;
+    pc.appendChild(p);
+  }
+}
+
+/* ---- CLOCK INSTANCES ---- */
+let prClock, chClock;
+function initClocks(){
+  // Practice clock
+  prClock = makeClock(240);
+  $('prClockWrap').innerHTML='';
+  $('prClockWrap').appendChild(prClock);
+  // Challenge clock
+  chClock = makeClock(240);
+  $('chClockWrap').innerHTML='';
+  $('chClockWrap').appendChild(chClock);
+}
+
+/* ---- PLAYER SELECT ---- */
+function buildPlayers(){
+  const ps=load(), c=$('pcards');
+  c.innerHTML='';
+  const avs=['🧙','🧙‍♂️','🦁','🦅','⚡','🌟','🏰','🪄'];
+  const entries = Object.entries(ps);
+  if(!entries.length){
+    c.innerHTML='<div style="padding:24px;opacity:0.6;"><p style="font-size:1.1em;">Nog geen tovenaars!</p><p>Maak hieronder je eerste tovenaar aan.</p></div>';
+    return;
+  }
+  const houseAvs=['🦁','🦅','🦡','🐍'];
+  const houseNames=['Griffoendor','Ravenklauw','Huffelpuf','Zwadderich'];
+  const houseColors=['#740001','#0E1A40','#ECB939','#1A472A'];
+  entries.forEach(([name,st])=>{
+    const lv=getLv(st.xp);
+    const hi=st.house||0;
+    const d=document.createElement('div');
+    d.className='pcard';
+    d.style.borderColor=houseColors[hi];
+    d.innerHTML=`<div class="big">${houseAvs[hi]}</div><h3>${name}</h3><small style="color:${houseColors[hi]==='#ECB939'?'#ECB939':'var(--purple)'}">${houseNames[hi]}</small><br><small>${lv.ico} ${lv.name} - Level ${lv.i+1}</small>`;
+    d.onclick=()=>selectPlayer(name);
+    c.appendChild(d);
+  });
+}
+
+const HOUSE_AVOS=['🦁','🦅','🦡','🐍'];
+const HOUSE_NAMES=['Griffoendor','Ravenklauw','Huffelpuf','Zwadderich'];
+const HOUSE_COLS=['#740001','#0E1A40','#ECB939','#1A472A'];
+
+function selectPlayer(name){
+  Snd.play('wand');
+  player=name;
+  const ps=load();
+  gs={...defState(),...(ps[name]||{})};
+  gs.last=new Date().toISOString();
+  save();
+
+  // Apply house theme
+  const hi=gs.house||0;
+  $('gAvatar').textContent=HOUSE_AVOS[hi];
+  $('gAvatar').style.background=`linear-gradient(135deg, ${HOUSE_COLS[hi]}, #111)`;
+
+  showScr('S_game');
+  initClocks();
+  updateUI();
+}
+
+let selectedHouse=0;
+function addPlayer(){
+  selectedHouse=0;
+  $('npName').value='';
+  $('newPlayerOverlay').classList.add('on');
+  $('npName').focus();
+  // Reset house selection visuals
+  document.querySelectorAll('.house-opt').forEach((el,i)=>{
+    el.style.borderColor = i===0 ? '#D3A625' : 'rgba(100,100,100,0.3)';
+    el.style.boxShadow = i===0 ? '0 0 12px rgba(211,166,37,0.4)' : 'none';
+  });
+}
+
+function confirmNewPlayer(){
+  const name=$('npName').value.trim();
+  if(!name){$('npName').style.borderColor='#f44336';return;}
+  const ps=load();
+  if(ps[name]){$('npName').style.borderColor='#f44336';$('npName').value='';$('npName').placeholder='Bestaat al!';return;}
+  const st=defState();
+  st.house=selectedHouse;
+  ps[name]=st;
+  localStorage.setItem('kk_p',JSON.stringify(ps));
+  $('newPlayerOverlay').classList.remove('on');
+  buildPlayers();
+  Snd.play('wand');
+}
+
+// House selection clicks
+document.querySelectorAll('.house-opt').forEach(el=>{
+  el.onclick=()=>{
+    selectedHouse=parseInt(el.dataset.h);
+    document.querySelectorAll('.house-opt').forEach((o,i)=>{
+      o.style.borderColor = i===selectedHouse ? '#D3A625' : 'rgba(100,100,100,0.3)';
+      o.style.boxShadow = i===selectedHouse ? '0 0 12px rgba(211,166,37,0.4)' : 'none';
+    });
+    Snd.play('click');
+  };
+});
+
+/* ---- SCREEN NAV ---- */
+function showScr(id){
+  document.querySelectorAll('.app>.scr').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+}
+
+function showSub(id){
+  document.querySelectorAll('#S_game>.scr').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  if(id==='S_prog') buildProgress();
+  if(id==='S_troph') buildAch();
+  if(id==='S_pract') newPractice();
+  if(id==='S_play') updateUI();
+}
+
+/* ---- UI UPDATE ---- */
+function updateUI(){
+  if(!gs)return;
+  const lv=getLv(gs.xp), nx=nextLv(gs.xp);
+  $('gName').textContent=player;
+  $('gTitle').textContent=lv.ico+' '+lv.name;
+  $('gBadge').textContent=`⚡ Level ${lv.i+1}`;
+  $('sStreak').textContent=gs.bs;
+  $('sStars').textContent=gs.ach.length;
+  $('sTotal').textContent=gs.tc;
+  if(nx){
+    const cur=gs.xp-lv.xp, need=nx.xp-lv.xp, pct=Math.min(100,cur/need*100);
+    $('xpBar').style.width=pct+'%';
+    $('xpTxt').textContent=`${cur} / ${need} XP tot ${nx.name}`;
+  } else {
+    $('xpBar').style.width='100%';
+    $('xpTxt').textContent='MAX LEVEL bereikt! 🏰';
+  }
+  checkDaily();
+  const d=gs.daily;
+  $('dailyTxt').textContent=d.ok?'✅ Dagelijkse opdracht klaar! Kom morgen terug!':`Beantwoord nog ${d.t-d.c} vragen goed voor bonus XP!`;
+  buildModes();
+}
+
+function buildModes(){
+  const g=$('modesGrid'), lv=getLv(gs.xp);
+  g.innerHTML='';
+  MODES.forEach(m=>{
+    const locked=lv.i<m.minLv;
+    const d=document.createElement('div');
+    d.className='mcard'+(locked?' locked':'');
+    d.innerHTML=`<div class="ico">${m.ico}</div><h4>${m.name}</h4><p>${m.desc}</p>
+      <div class="stars-row">${Array(3).fill(0).map((_,i)=>`<span style="color:${i<m.stars?'#FFD700':'#444'}">${i<m.stars?'⭐':'☆'}</span>`).join('')}</div>
+      ${locked?`<span class="lock">🔒</span><p style="font-size:.65em;color:var(--purple);margin-top:4px;">Level ${m.minLv+1} nodig</p>`:''}`;
+    if(!locked) d.onclick=()=>startGame(m.id);
+    g.appendChild(d);
+  });
+}
+
+/* ---- XP ---- */
+function addXP(base){
+  try{
+    const old=getLv(gs.xp).i;
+    const amt=Math.round(base*combo);
+    gs.xp+=amt;
+    const nw=getLv(gs.xp).i;
+    updateUI(); save();
+    if(nw>old) setTimeout(()=>{try{showLvUp(LEVELS[nw]);}catch(e){}},700);
+    return amt;
+  }catch(e){
+    console.error('addXP error:',e);
+    gs.xp+=(base||10);
+    try{save();}catch(e2){}
+    return base||10;
+  }
+}
+
+function showLvUp(lv){
+  Snd.play('levelup'); confetti();
+  $('lvlTitle').textContent='Level Omhoog!';
+  $('lvlName').textContent=`Je bent nu: ${lv.ico} ${lv.name}!`;
+  $('lvlOverlay').classList.add('on');
+}
+
+/* ---- DAILY ---- */
+function checkDaily(){
+  const today=new Date().toDateString();
+  if(gs.daily.d!==today) gs.daily={d:today,c:0,t:5,ok:false};
+}
+function tickDaily(){
+  checkDaily();
+  if(!gs.daily.ok){
+    gs.daily.c++;
+    if(gs.daily.c>=gs.daily.t){
+      gs.daily.ok=true;
+      gs.dc=(gs.dc||0)+1;
+      addXP(50);
+      floatTxt('+50 Dagbonus XP!',innerWidth/2-80,innerHeight/2,'#4FC3F7');
+    }
+  }
+}
+
+/* ---- ACHIEVEMENTS ---- */
+function checkAch(){
+  let nw=[];
+  ACHS.forEach(a=>{
+    if(!gs.ach.includes(a.id)&&a.ck(gs)){
+      gs.ach.push(a.id); nw.push(a);
+    }
+  });
+  nw.forEach((a,i)=>{
+    setTimeout(()=>{
+      Snd.play('ach');
+      floatTxt(`🏆 ${a.name}!`,innerWidth/2-60,100+i*50,'#CE93D8');
+    },i*1200);
+  });
+  if(nw.length) save();
+}
+
+function buildAch(){
+  const g=$('achGrid');
+  g.innerHTML='';
+  ACHS.forEach(a=>{
+    const ok=gs.ach.includes(a.id);
+    const d=document.createElement('div');
+    d.className='ach '+(ok?'yes':'no');
+    d.innerHTML=`<div class="big">${ok?a.ico:'🔒'}</div><h5>${a.name}</h5><small>${a.desc}</small>`;
+    g.appendChild(d);
+  });
+}
+
+/* ---- PROGRESS ---- */
+function buildProgress(){
+  buildPG('pgH',[0]);
+  buildPG('pgHalf',[0,30]);
+  buildPG('pgQ',[0,15,30,45]);
+  buildPG('pg5',[0,5,10,15,20,25,30,35,40,45,50,55]);
+}
+function buildPG(id,mins){
+  const c=$(id); c.innerHTML='';
+  for(let h=1;h<=12;h++){
+    for(const m of mins){
+      const k=`${h}:${m}`, v=gs.tm[k]||0;
+      const d=document.createElement('div');
+      d.className='pcell '+(v>=3?'g':v>0?'y':'n');
+      d.textContent=fmt(h,m);
+      d.title=v>=3?'Geleerd! ✅':v>0?`${v}/3 goed`:'Nog niet geoefend';
+      c.appendChild(d);
+    }
+  }
+}
+
+/* ---- QUESTION GEN ---- */
+function genTime(modeId){
+  const md=MODES.find(m=>m.id===modeId);
+  const h=1+Math.floor(Math.random()*12);
+  const m=md.mins?md.mins[Math.floor(Math.random()*md.mins.length)]:Math.floor(Math.random()*60);
+  return {h,m};
+}
+
+function genWrong(ch,cm,modeId){
+  const md=MODES.find(m=>m.id===modeId);
+  const set=new Set([fmt(ch,cm)]);
+  let tries=0;
+  while(set.size<4&&tries<60){
+    tries++;
+    let h=ch,m=cm;
+    const v=Math.random();
+    if(v<.3) h=1+Math.floor(Math.random()*12);
+    else if(v<.6) m=md.mins?md.mins[Math.floor(Math.random()*md.mins.length)]:Math.floor(Math.random()*60);
+    else { h=1+Math.floor(Math.random()*12); m=md.mins?md.mins[Math.floor(Math.random()*md.mins.length)]:Math.floor(Math.random()*60); }
+    const w=fmt(h,m);
+    if(w!==fmt(ch,cm)) set.add(w);
+  }
+  while(set.size<4){
+    set.add(fmt(1+Math.floor(Math.random()*12),md.mins?md.mins[0]:0));
+  }
+  return shuffle([...set]);
+}
+
+/* ---- PRACTICE ---- */
+let prTime=null, prRevealed=false;
+function newPractice(){
+  const mins=[0,5,10,15,20,25,30,35,40,45,50,55];
+  prTime={h:1+Math.floor(Math.random()*12), m:mins[Math.floor(Math.random()*mins.length)]};
+  prRevealed=false;
+  setHands(prClock, prTime.h, prTime.m);
+  $('prDigiTime').textContent='??:??';
+  $('prDigiTime').classList.add('hidden');
+  $('prQ').textContent='Welke tijd laat de klok zien?';
+  $('prSub').textContent='Klik op de toverstaf om de tijd te onthullen!';
+  $('prSpell').classList.remove('show');
+}
+
+function revealPractice(){
+  if(prRevealed||!prTime)return;
+  prRevealed=true;
+  Snd.play('wand');
+  const w=$('prWand');
+  w.classList.add('cast');
+  setTimeout(()=>w.classList.remove('cast'),800);
+  castEffect(w,$('prDigi'),'#CE93D8');
+  $('prSpell').textContent='Tempus Revelio! ✨';
+  $('prSpell').classList.add('show');
+  setTimeout(()=>{
+    $('prDigiTime').textContent=fmt(prTime.h,prTime.m);
+    $('prDigiTime').classList.remove('hidden');
+    $('prSub').innerHTML=`<div class="compare-box"><div class="compare-item"><div class="label">Analoog</div><div class="value">🕐 Klok</div></div><div class="arrow">🪄</div><div class="compare-item"><div class="label">Nederlands</div><div class="value">${speak(prTime.h,prTime.m)}</div></div><div class="arrow">⚡</div><div class="compare-item"><div class="label">Digitaal</div><div class="value">${fmt(prTime.h,prTime.m)}</div></div></div>`;
+    spellWord('Tempus!',innerWidth/2-40,innerHeight/2-40,'#CE93D8');
+  },500);
+}
+
+/* ---- GAME ---- */
+function startGame(modeId){
+  Snd.play('click');
+  mode=modeId; qi=0; streak=0; combo=1; total=10;
+  if(!gs.mp) gs.mp=[];
+  if(!gs.mp.includes(modeId)) gs.mp.push(modeId);
+  showSub('S_chal');
+  if(modeId==='speed'){
+    timerSec=0;
+    $('timerFloat').classList.add('on');
+    timerIv=setInterval(()=>{
+      timerSec++;
+      $('timerVal').textContent=pad(Math.floor(timerSec/60))+':'+pad(timerSec%60);
+    },1000);
+  }
+  nextQ();
+}
+
+function nextQ(){
+  if(qi>=total){endGame();return;}
+  qStart=Date.now();
+  curQ=genTime(mode);
+  const grid=$('ansGrid'), tarea=$('typeArea'), dTime=$('chDigiTime');
+  grid.style.display='grid'; tarea.style.display='none';
+  grid.innerHTML='';
+  $('hintBox').style.display='none';
+  $('chProg').textContent=`Vraag ${qi+1} van ${total}`;
+
+  // Streak
+  if(streak>=2){$('streakRow').style.display='flex';$('streakNum').textContent=streak;}
+  else $('streakRow').style.display='none';
+  // Combo
+  if(combo>1){$('comboFloat').classList.add('on');$('comboTxt').textContent=`x${combo} Combo!`;}
+  else $('comboFloat').classList.remove('on');
+
+  const correct=fmt(curQ.h,curQ.m);
+
+  if(mode==='nl_time'){
+    // Show analog clock, player picks the correct Dutch spoken time
+    $('chQ').textContent='🇳🇱 Hoe zeg je deze tijd?';
+    $('chSub').textContent='Kies de juiste Nederlandse tijd!';
+    dTime.textContent='??:??'; dTime.classList.add('hidden');
+    setHands(chClock,curQ.h,curQ.m);
+    // Generate wrong Dutch time options
+    const opts=genWrong(curQ.h,curQ.m,mode);
+    opts.forEach(o=>{
+      const b=document.createElement('button');
+      b.className='ans-btn';
+      const [oh,om]=o.split(':').map(Number);
+      b.textContent=speak(oh,om);
+      b.dataset.a=o;
+      b.onclick=()=>check(o,correct,b);
+      grid.appendChild(b);
+    });
+  } else if(mode==='reverse'){
+    $('chQ').textContent='🔄 Welke klok-tijd is dit?';
+    $('chSub').textContent='Je ziet de digitale tijd. Kies de juiste Nederlandse beschrijving!';
+    dTime.textContent=correct;
+    dTime.classList.remove('hidden');
+    setHands(chClock,curQ.h,curQ.m);
+    // Show 4 spoken-time options
+    const opts=genWrong(curQ.h,curQ.m,mode);
+    opts.forEach(o=>{
+      const b=document.createElement('button');
+      b.className='ans-btn';
+      const [oh,om]=o.split(':').map(Number);
+      b.textContent=speak(oh,om);
+      b.dataset.a=o;
+      b.onclick=()=>check(o,correct,b);
+      grid.appendChild(b);
+    });
+  } else if(mode==='type_time'){
+    $('chQ').textContent='⌨️ Welke tijd zie je op de klok?';
+    $('chSub').textContent='Typ de digitale tijd!';
+    grid.style.display='none'; tarea.style.display='flex';
+    dTime.textContent='??:??'; dTime.classList.add('hidden');
+    $('inH').value=''; $('inM').value='';
+    $('inH').focus();
+    setHands(chClock,curQ.h,curQ.m);
+  } else {
+    $('chQ').textContent='🪄 Welke tijd laat de klok zien?';
+    // Show Dutch time hint for easier modes
+    const spokenHint = speak(curQ.h, curQ.m);
+    const md = MODES.find(m=>m.id===mode);
+    if(md.stars <= 2){
+      $('chSub').innerHTML=`Harry tovert: <b style="color:var(--gold);">"${spokenHint}"</b> — kies de juiste digitale tijd!`;
+    } else {
+      $('chSub').textContent='Kies de juiste digitale tijd!';
+    }
+    dTime.textContent='??:??'; dTime.classList.add('hidden');
+    setHands(chClock,curQ.h,curQ.m);
+    const opts=genWrong(curQ.h,curQ.m,mode);
+    opts.forEach(o=>{
+      const b=document.createElement('button');
+      b.className='ans-btn';
+      // Show both digital AND spoken time on buttons for learning
+      const [oh,om]=o.split(':').map(Number);
+      if(md.stars <= 1){
+        b.innerHTML=`${o}<br><small style="opacity:0.7;font-size:0.7em;">${speak(oh,om)}</small>`;
+      } else {
+        b.textContent=o;
+      }
+      b.dataset.a=o;
+      b.onclick=()=>check(o,correct,b);
+      grid.appendChild(b);
+    });
+  }
+}
+
+function check(given,correct,btn){
+  try{
+    const dt=(Date.now()-qStart)/1000;
+    document.querySelectorAll('.ans-btn').forEach(b=>{b.onclick=null;if(b.dataset.a===correct)b.classList.add('ok');});
+    if(given===correct){btn.classList.add('ok');handleOk(dt);}
+    else{btn.classList.add('no');handleNo(correct);}
+  }catch(e){
+    console.error('check error:',e);
+    // Recover: show feedback anyway
+    showFB(false,'Er ging iets mis! '+e.message,0,curQ||{h:12,m:0});
+  }
+}
+
+function checkTyped(){
+  const h=parseInt($('inH').value), m=parseInt($('inM').value);
+  if(isNaN(h)||isNaN(m))return;
+  const dt=(Date.now()-qStart)/1000;
+  const correct=fmt(curQ.h,curQ.m), given=fmt(h,m);
+  if(given===correct) handleOk(dt);
+  else handleNo(correct);
+}
+
+function handleOk(dt){
+  try{
+    Snd.play('correct');
+  }catch(e){}
+  streak++; gs.cs=(gs.cs||0)+1;
+  if(streak>gs.bs) gs.bs=streak;
+  gs.tc++;
+  if(dt<(gs.fa||Infinity)) gs.fa=dt;
+
+  if(streak>=7) combo=3;
+  else if(streak>=4) combo=2;
+  else combo=1;
+  try{ if(combo>1) Snd.play('combo'); }catch(e){}
+
+  const k=`${curQ.h}:${curQ.m}`;
+  gs.tm[k]=(gs.tm[k]||0)+1;
+
+  let base=10;
+  if(mode==='speed') base+=Math.max(0,Math.round((10-dt)*2));
+  if(mode==='all_min') base=15;
+  const earned=addXP(base);
+  tickDaily();
+
+  // Wand animation (non-critical)
+  try{
+    const w=$('chWand');
+    w.classList.add('cast');
+    setTimeout(()=>w.classList.remove('cast'),800);
+    castEffect(w,$('chDigi'),'#FFD700');
+  }catch(e){}
+
+  setTimeout(()=>{
+    try{
+      $('chDigiTime').textContent=fmt(curQ.h,curQ.m);
+      $('chDigiTime').classList.remove('hidden');
+    }catch(e){}
+  },400);
+
+  // Show spell text
+  try{
+    const spellTexts=['Tempus Revelio!','Accio Tempus!','Kronos Maxima!','Hora Perfecta!'];
+    $('chSpell').textContent=spellTexts[Math.floor(Math.random()*spellTexts.length)]+' ⚡';
+    $('chSpell').classList.add('show');
+    setTimeout(()=>$('chSpell').classList.remove('show'),1800);
+  }catch(e){}
+
+  const msg=MSG_OK[Math.floor(Math.random()*MSG_OK.length)];
+  showFB(true,msg,earned,curQ);
+  try{ checkAch(); }catch(e){}
+}
+
+function handleNo(correct){
+  try{ Snd.play('wrong'); }catch(e){}
+  streak=0; combo=1; gs.cs=0; gs.tw++;
+  $('comboFloat').classList.remove('on');
+
+  setTimeout(()=>{
+    try{
+      $('chDigiTime').textContent=correct;
+      $('chDigiTime').classList.remove('hidden');
+    }catch(e){}
+  },400);
+
+  const msg=MSG_NO[Math.floor(Math.random()*MSG_NO.length)];
+  showFB(false,msg,0,curQ);
+  save();
+}
+
+function showFB(ok,msg,xp,q){
+  try{
+    const spk = speak(q.h,q.m);
+    const dig = fmt(q.h,q.m);
+    $('fbEmoji').textContent=ok?['⚡','🌟','✨','🎉','🪄'][Math.floor(Math.random()*5)]:'🔄';
+    $('fbTitle').textContent=ok?'Briljant!':'Oeps!';
+    $('fbMsg').innerHTML=`${msg}<br><div class="compare-box" style="margin-top:10px;"><div class="compare-item"><div class="label">Analoog</div><div class="value">🕐</div></div><div class="arrow">→</div><div class="compare-item"><div class="label">Nederlands</div><div class="value">${spk}</div></div><div class="arrow">→</div><div class="compare-item"><div class="label">Digitaal</div><div class="value">${dig}</div></div></div>`;
+    $('fbXp').textContent=ok?`+${xp} XP${combo>1?` (x${combo} combo!)`:''}`:'Volgende keer beter!';
+    $('fbNext').textContent=qi<total-1?'Volgende Spreuk ⚡':'Resultaat Bekijken 🏆';
+    $('fbOverlay').classList.add('on');
+    if(ok) try{ confetti(); }catch(e){}
+    $('fbNext').onclick=()=>{ $('fbOverlay').classList.remove('on'); qi++; nextQ(); };
+  }catch(e){
+    console.error('showFB error:',e);
+    // Force show overlay even on error so game doesn't get stuck
+    $('fbTitle').textContent=ok?'Goed!':'Oeps!';
+    $('fbMsg').textContent=msg;
+    $('fbXp').textContent='';
+    $('fbNext').textContent='Doorgaan';
+    $('fbOverlay').classList.add('on');
+    $('fbNext').onclick=()=>{ $('fbOverlay').classList.remove('on'); qi++; nextQ(); };
+  }
+}
+
+function endGame(){
+  if(timerIv){clearInterval(timerIv);timerIv=null;}
+  $('timerFloat').classList.remove('on');
+  $('comboFloat').classList.remove('on');
+  if(streak>=total) gs.pr=(gs.pr||0)+1;
+  checkAch(); save();
+
+  $('fbEmoji').textContent=streak>=total?'🏆':streak>=7?'🌟':'📊';
+  $('fbTitle').textContent='Ronde Voltooid!';
+  $('fbMsg').innerHTML=`Reeks: <b>${streak}</b> op rij goed!${mode==='speed'?`<br>Tijd: <b>${$('timerVal').textContent}</b>`:''}`;
+  $('fbXp').textContent=streak>=total?'🏆 Perfecte ronde!':'Ga zo door, tovenaar!';
+  $('fbNext').textContent='⬅ Terug naar Menu';
+  $('fbOverlay').classList.add('on');
+  $('fbNext').onclick=()=>{$('fbOverlay').classList.remove('on');showSub('S_play');updateUI();};
+}
+
+/* ---- EVENTS ---- */
+$('addBtn').onclick=addPlayer;
+$('npCreate').onclick=confirmNewPlayer;
+$('npCancel').onclick=()=>$('newPlayerOverlay').classList.remove('on');
+$('npName').onkeydown=e=>{if(e.key==='Enter')confirmNewPlayer();};
+$('sndBtn').onclick=()=>Snd.toggle();
+$('lvlClose').onclick=()=>$('lvlOverlay').classList.remove('on');
+$('switchBtn').onclick=()=>{save();showScr('S_select');buildPlayers();};
+$('hintBtn').onclick=()=>{
+  if(!curQ)return;
+  Snd.play('wand');
+  $('hintBox').style.display='block';
+  $('hintBox').innerHTML=`&#129668; <b>${speak(curQ.h,curQ.m)}</b>`;
+  // Small XP penalty
+  if(gs.xp>=5) gs.xp-=5;
+  updateUI(); save();
+};
+$('prWand').onclick=revealPractice;
+$('prNewBtn').onclick=()=>{Snd.play('click');newPractice();};
+$('prBackBtn').onclick=()=>{Snd.play('click');showSub('S_play');};
+$('typeBtn').onclick=checkTyped;
+$('inH').onkeydown=e=>{if(e.key==='Enter')$('inM').focus();};
+$('inM').onkeydown=e=>{if(e.key==='Enter')checkTyped();};
+$('dailyBanner').onclick=()=>{
+  const lv=getLv(gs.xp);
+  if(lv.i>=4) startGame('five_min');
+  else if(lv.i>=2) startGame('quarters');
+  else if(lv.i>=1) startGame('half_hours');
+  else startGame('full_hours');
+};
+
+document.querySelectorAll('.nav button').forEach(b=>{
+  b.onclick=()=>{Snd.play('click');showSub(b.dataset.s);};
+});
+
+/* ---- BOOT ---- */
+Snd.init();
+initBg();
+buildPlayers();
+
+// Register Service Worker for offline support (PWA)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

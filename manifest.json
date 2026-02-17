@@ -1,0 +1,24 @@
+{
+  "name": "Zweinstein Klokkijken - Magische Tijd Academie",
+  "short_name": "Klokkijken",
+  "description": "Leer klokkijken met Harry Potter magie!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a2e",
+  "theme_color": "#D3A625",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

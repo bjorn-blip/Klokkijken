@@ -845,19 +845,31 @@ function speak(h,m){
   if(m===50) return `tien voor ${uurNaam(nh)}`;
   if(m===55) return `vijf voor ${uurNaam(nh)}`;
 
-  // For non-standard minutes (all_min mode), describe relative to nearest anchor
-  if(m<5)   return `${m} over ${uurNaam(h)}`;
-  if(m<10)  return `${m-5} na vijf over ${uurNaam(h)}`;
-  if(m<15)  return `${15-m} voor kwart over ${uurNaam(h)}`;
-  if(m<20)  return `${m-15} na kwart over ${uurNaam(h)}`;
-  if(m<25)  return `${25-m} na tien voor half ${uurNaam(nh)}`;
-  if(m<30)  return `${30-m} voor half ${uurNaam(nh)}`;
-  if(m<35)  return `${m-30} na half ${uurNaam(nh)}`;
-  if(m<40)  return `${40-m} voor tien over half ${uurNaam(nh)}`;
-  if(m<45)  return `${45-m} voor kwart voor ${uurNaam(nh)}`;
-  if(m<50)  return `${m-45} na kwart voor ${uurNaam(nh)}`;
-  if(m<55)  return `${55-m} voor vijf voor ${uurNaam(nh)}`;
-  return `${60-m} voor ${uurNaam(nh)}`;
+  // Non-standard minutes: use nearest 5-min anchor
+  // 1-4: X over [uur]
+  if(m>=1 && m<=4)   return `${m} over ${uurNaam(h)}`;
+  // 6-9: X over [uur]  (just past 5-over, still say "over [uur]")
+  if(m>=6 && m<=9)   return `${m} over ${uurNaam(h)}`;
+  // 11-14: X over [uur]
+  if(m>=11 && m<=14)  return `${m} over ${uurNaam(h)}`;
+  // 16-19: X voor half [next]
+  if(m>=16 && m<=19)  return `${30-m} voor half ${uurNaam(nh)}`;
+  // 21-24: X voor half [next]
+  if(m>=21 && m<=24)  return `${30-m} voor half ${uurNaam(nh)}`;
+  // 26-29: X voor half [next]
+  if(m>=26 && m<=29)  return `${30-m} voor half ${uurNaam(nh)}`;
+  // 31-34: X over half [next]
+  if(m>=31 && m<=34)  return `${m-30} over half ${uurNaam(nh)}`;
+  // 36-39: X over half [next]
+  if(m>=36 && m<=39)  return `${m-30} over half ${uurNaam(nh)}`;
+  // 41-44: X over half [next]
+  if(m>=41 && m<=44)  return `${m-30} over half ${uurNaam(nh)}`;
+  // 46-49: X voor [next]
+  if(m>=46 && m<=49)  return `${60-m} voor ${uurNaam(nh)}`;
+  // 51-54: X voor [next]
+  if(m>=51 && m<=54)  return `${60-m} voor ${uurNaam(nh)}`;
+  // 56-59: X voor [next]
+  if(m>=56 && m<=59)  return `${60-m} voor ${uurNaam(nh)}`;
 }
 
 /* ---- SVG CLOCK ---- */
